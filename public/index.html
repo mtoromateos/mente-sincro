@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mente Sincro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- PORTADA -->
+    <section id="screen-home" class="screen active">
+      <h1 class="logo">Mente<span>Sincro</span></h1>
+      <p class="tagline">Jugad las cartas en orden… <b>sin decir ni pío.</b></p>
+      <div class="panel">
+        <label>Tu nombre
+          <input id="name" maxlength="16" placeholder="Ej: Lucía" />
+        </label>
+        <button id="btn-create" class="btn big">Crear sala</button>
+        <div class="or">o únete con un código</div>
+        <div class="row">
+          <input id="code" maxlength="4" placeholder="ABCD" class="code-input" />
+          <button id="btn-join" class="btn alt">Unirse</button>
+        </div>
+      </div>
+      <details class="panel rules">
+        <summary>¿Cómo se juega?</summary>
+        <ul>
+          <li>Equipo cooperativo de 2 a 8 jugadores. Cartas del 1 al 100.</li>
+          <li>En el nivel N cada uno recibe N cartas.</li>
+          <li>Pulsad <b>“Mano en la mesa”</b> para sincronizaros. Cuando todos estén, empieza la ronda.</li>
+          <li>No hay turnos: cuando creas que tu carta es la más baja de todas, juégala.</li>
+          <li>Si alguien tenía una carta menor, perdéis una vida y se descartan las cartas menores.</li>
+          <li><b>Estrella:</b> si todos votan, cada uno descarta su carta más baja (y se ve).</li>
+          <li>Completad todos los niveles para ganar. Si perdéis la última vida, se acabó.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- SALA -->
+    <section id="screen-lobby" class="screen">
+      <header class="topbar">
+        <button id="btn-leave" class="btn tiny ghost">← Salir</button>
+        <div class="room-code">Sala <b id="lobby-code">----</b> <button id="btn-copy" class="btn tiny">Copiar enlace</button></div>
+      </header>
+      <div class="lobby-grid">
+        <div class="panel">
+          <h2>Jugadores <span id="player-count"></span></h2>
+          <ul id="lobby-players" class="player-list"></ul>
+          <button id="btn-start" class="btn big">¡Empezar!</button>
+          <p id="lobby-wait" class="hint">Esperando a que el anfitrión empiece…</p>
+        </div>
+        <div class="panel">
+          <h2>Reglas</h2>
+          <form id="settings">
+            <label class="switch"><input type="checkbox" name="auto" /> <span>Reglas estándar según nº de jugadores</span></label>
+            <div class="grid2">
+              <label>Niveles <input type="number" name="levels" min="1" max="20" /></label>
+              <label>Cartas en el mazo <input type="number" name="deckSize" min="50" max="200" /></label>
+              <label>Vidas iniciales <input type="number" name="lives" min="1" max="10" /></label>
+              <label>Máx. vidas <input type="number" name="maxLives" min="1" max="10" /></label>
+              <label>Estrellas iniciales <input type="number" name="stars" min="0" max="10" /></label>
+              <label>Máx. estrellas <input type="number" name="maxStars" min="0" max="10" /></label>
+            </div>
+            <label class="switch"><input type="checkbox" name="starsEnabled" /> <span>Usar estrellas</span></label>
+            <label class="switch"><input type="checkbox" name="rewards" /> <span>Recompensas por nivel (2,5,8 ★ · 3,6,9 ♥)</span></label>
+            <label class="switch"><input type="checkbox" name="showCounts" /> <span>Ver cuántas cartas tiene cada uno</span></label>
+            <label class="switch"><input type="checkbox" name="discardOnError" /> <span>Descartar cartas menores tras un fallo</span></label>
+            <p id="settings-note" class="hint"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTIDA -->
+    <section id="screen-game" class="screen">
+      <header class="hud">
+        <div class="hud-item level">Nivel <b id="hud-level">1</b>/<span id="hud-levels">12</span></div>
+        <div class="hud-item" id="hud-lives" title="Vidas"></div>
+        <div class="hud-item" id="hud-stars" title="Estrellas"></div>
+      </header>
+
+      <div id="opponents" class="opponents"></div>
+
+      <div class="table">
+        <div id="pile" class="pile"><div class="pile-empty">La pila empieza aquí</div></div>
+        <div id="discards" class="discards"></div>
+      </div>
+
+      <div id="banner" class="banner"></div>
+
+      <div class="controls">
+        <button id="btn-ready" class="btn big hand-btn">✋ Mano en la mesa</button>
+        <button id="btn-star" class="btn alt">★ Proponer estrella</button>
+      </div>
+      <div id="vote" class="vote hidden">
+        <p><b id="vote-who"></b> propone usar una estrella ★</p>
+        <div class="row">
+          <button id="btn-vote-yes" class="btn">✋ Aceptar</button>
+          <button id="btn-vote-no" class="btn ghost">Rechazar</button>
+        </div>
+        <p id="vote-status" class="hint"></p>
+      </div>
+
+      <div id="hand" class="hand"></div>
+      <p class="hint center" id="hand-hint">Toca tu carta más baja para jugarla</p>
+
+      <div id="end" class="overlay hidden">
+        <div class="panel end-panel">
+          <h2 id="end-title"></h2>
+          <p id="end-text"></p>
+          <button id="btn-lobby" class="btn big">Volver a la sala</button>
+          <p id="end-wait" class="hint">Esperando al anfitrión…</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast"></div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
