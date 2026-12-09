@@ -32,6 +32,10 @@ npm start
 Abre http://localhost:3000, crea una sala y comparte el código o el enlace.
 
 ## Desplegar
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
+El repo incluye `render.yaml`: en Render elige "New > Blueprint", selecciona este repo y en un par de minutos tendrás una URL pública para jugar.
 Es una app Node (Express + Socket.IO) sin base de datos: funciona en Render, Railway, Fly.io, etc. Comando de arranque `npm start`; usa la variable `PORT` si existe.
 
 ## Tests
