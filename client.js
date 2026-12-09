@@ -1,4 +1,4 @@
-const socket = io();
+const socket = Net;
 const $ = (s) => document.querySelector(s);
 let state = null;
 let lastEventKey = '';
@@ -36,40 +36,56 @@ function getName() {
   store.name = n;
   return n;
 }
-$('#btn-create').onclick = () => { const name = getName(); if (name) socket.emit('create', { name }); };
+$('#btn-create').onclick = () => { const name = getName(); if (name) socket.create(name); };
 $('#btn-join').onclick = () => {
   const name = getName();
   const code = $('#code').value.trim().toUpperCase();
   if (!name) return;
   if (code.length !== 4) return toast('El código tiene 4 letras');
-  socket.emit('join', { name, code });
+  socket.join(code, name);
 };
 $('#code').addEventListener('keydown', (e) => e.key === 'Enter' && $('#btn-join').click());
 
-socket.on('connect', () => {
-  const s = store.session;
-  if (s) socket.emit('join', { code: s.code, playerId: s.playerId, name: store.name });
+function goHome() {
+  store.session = null;
+  state = null;
+  history.replaceState(null, '', location.pathname + keepParams());
+  show('screen-home');
+}
+// Conserva parámetros técnicos (p. ej. ?peer=) al cambiar la URL
+function keepParams(extra = {}) {
+  const q = new URLSearchParams();
+  if (params.get('peer')) q.set('peer', params.get('peer'));
+  for (const [k, v] of Object.entries(extra)) q.set(k, v);
+  const s = q.toString();
+  return s ? `?${s}` : '';
+}
+
+if (store.session) socket.resume(store.session, store.name);
+
+socket.on('joined', ({ code, playerId, host }) => {
+  store.session = { code, playerId, host: !!host };
+  history.replaceState(null, '', location.pathname + keepParams({ sala: code }));
 });
-socket.on('joined', ({ code, playerId }) => {
-  store.session = { code, playerId };
-  history.replaceState(null, '', `?sala=${code}`);
-});
-socket.on('errorMsg', (m) => {
-  toast(m);
-  if (m === 'No existe esa sala.') { store.session = null; history.replaceState(null, '', location.pathname); }
+socket.on('errorMsg', (m) => toast(m));
+socket.on('noRoom', goHome);
+socket.on('closed', (m) => { toast(m); goHome(); });
+socket.on('status', (m) => {
+  const el = $('#status');
+  el.textContent = m || '';
+  el.classList.toggle('hidden', !m);
+  document.querySelectorAll('#btn-create, #btn-join').forEach((b) => { b.disabled = !!m && !state; });
 });
 socket.on('state', (s) => { state = s; render(); });
 
 // ---------- Sala ----------
 $('#btn-leave').onclick = () => {
-  socket.emit('leave');
-  store.session = null;
-  state = null;
-  history.replaceState(null, '', location.pathname);
-  show('screen-home');
+  if (socket.isHost && state.room.players.length > 1 && !confirm('Eres el anfitrión: si sales, la sala se cerrará para todos. ¿Salir?')) return;
+  socket.leave();
+  goHome();
 };
 $('#btn-copy').onclick = async () => {
-  const url = `${location.origin}${location.pathname}?sala=${state.room.code}`;
+  const url = `${location.origin}${location.pathname}${keepParams({ sala: state.room.code })}`;
   try { await navigator.clipboard.writeText(url); toast('¡Enlace copiado!'); } catch { toast(url); }
 };
 $('#btn-start').onclick = () => socket.emit('start');
@@ -95,6 +111,7 @@ function renderLobby() {
       ${p.id === room.hostId ? '<span class="tag">Anfitrión</span>' : ''}
     </li>`).join('');
   $('#btn-start').classList.toggle('hidden', !isHost);
+  $('#lobby-host-note').classList.toggle('hidden', !socket.isHost);
   $('#btn-start').disabled = room.players.length < 2;
   $('#lobby-wait').classList.toggle('hidden', isHost);
   if (isHost && room.players.length < 2) { $('#lobby-wait').classList.remove('hidden'); $('#lobby-wait').textContent = 'Comparte el código: hacen falta al menos 2 jugadores.'; }

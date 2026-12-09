@@ -1,4 +1,6 @@
-// Lógica pura del juego (sin red). El servidor es la única fuente de verdad.
+// Lógica pura del juego (sin red). El navegador del anfitrión es la única fuente de verdad.
+(function (root) {
+'use strict';
 
 const DEFAULTS_BY_PLAYERS = {
   1: { levels: 12, lives: 2, stars: 1 },
@@ -274,7 +276,7 @@ function viewFor(g, id) {
   };
 }
 
-module.exports = {
+const api = {
   DEFAULT_REWARDS,
   MAX_PLAYERS,
   defaultSettings,
@@ -288,3 +290,7 @@ module.exports = {
   removePlayer,
   viewFor,
 };
+
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.G = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

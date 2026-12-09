@@ -51,6 +51,7 @@
           <ul id="lobby-players" class="player-list"></ul>
           <button id="btn-start" class="btn big">¡Empezar!</button>
           <p id="lobby-wait" class="hint">Esperando a que el anfitrión empiece…</p>
+          <p id="lobby-host-note" class="hint hidden">📡 Eres el anfitrión: la partida se ejecuta en tu navegador. No cierres esta pestaña mientras jugáis.</p>
         </div>
         <div class="panel">
           <h2>Reglas</h2>
@@ -118,8 +119,11 @@
     </section>
 
     <div id="toast" class="toast"></div>
+    <div id="status" class="status hidden"></div>
   </div>
-  <script src="/socket.io/socket.io.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="game.js"></script>
+  <script src="net.js"></script>
   <script src="client.js"></script>
 </body>
 </html>

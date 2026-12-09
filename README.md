@@ -1,6 +1,6 @@
 # 🧠 Mente Sincro
 
-Juego de cartas **cooperativo, online y multijugador** (2–8 jugadores) en el que el equipo debe jugar todas sus cartas en orden ascendente **sin comunicarse**. Estética cartoon en naranja y negro.
+Juego de cartas **cooperativo, online y multijugador** (2–8 jugadores), jugable directamente desde GitHub Pages, en el que el equipo debe jugar todas sus cartas en orden ascendente **sin comunicarse**. Estética cartoon en naranja y negro.
 
 ## Cómo se juega
 - Mazo de cartas del 1 al 100. En el nivel N cada jugador recibe N cartas.
@@ -24,19 +24,24 @@ Juego de cartas **cooperativo, online y multijugador** (2–8 jugadores) en el q
 ### Reglas personalizables (las elige el anfitrión en la sala)
 Número de niveles, tamaño del mazo (50–200), vidas y estrellas iniciales y máximas, activar/desactivar estrellas, recompensas, ver cuántas cartas tiene cada uno y descartar las cartas menores tras un fallo. El número de niveles se limita automáticamente para que el mazo alcance.
 
+## Jugar online (GitHub Pages)
+El juego es una **web estática**: no necesita servidor propio. Se publica con GitHub Pages:
+*Settings → Pages → Deploy from branch*, rama `main`, carpeta `/ (root)`.
+
+Para jugar, alguien pulsa **Crear sala** y comparte el enlace o el código de 4 letras.
+
+### Cómo funciona el multijugador sin servidor
+- El navegador de quien crea la sala (el **anfitrión**) hace de servidor: guarda la partida y aplica las reglas.
+- Los demás se conectan directamente a él por **WebRTC**, con [PeerJS](https://peerjs.com/).
+- El servidor público y gratuito de PeerJS solo sirve para que los navegadores se encuentren. Las jugadas viajan de navegador a navegador.
+- Si el anfitrión recarga la página, recupera la sala y los demás se reconectan solos. Si cierra la pestaña, la partida termina.
+- Si un invitado pierde la conexión o recarga, vuelve a entrar en su sitio.
+
 ## Ejecutar en local
 ```bash
-npm install
-npm start
+python3 -m http.server 8080
 ```
-Abre http://localhost:3000, crea una sala y comparte el código o el enlace.
-
-## Desplegar
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
-
-El repo incluye `render.yaml`: en Render elige "New > Blueprint", selecciona este repo y en un par de minutos tendrás una URL pública para jugar.
-Es una app Node (Express + Socket.IO) sin base de datos: funciona en Render, Railway, Fly.io, etc. Comando de arranque `npm start`; usa la variable `PORT` si existe.
+Abre http://localhost:8080. Para probar sin internet, levanta un servidor PeerJS local (`npx peer --port 9000`) y abre `http://localhost:8080/?peer=127.0.0.1:9000`.
 
 ## Tests
 ```bash
@@ -44,8 +49,9 @@ npm test
 ```
 
 ## Estructura
-- `game.js` — lógica del juego (pura, testeable)
-- `server.js` — salas, sincronización en tiempo real y reconexión
-- `public/` — cliente (HTML, CSS, JS)
+- `index.html`, `style.css`, `client.js`: la interfaz
+- `game.js`: la lógica del juego (pura y testeable, funciona en el navegador y en Node)
+- `net.js`: la red P2P. El anfitrión gestiona la sala y los invitados se conectan a él
+- `vendor/peerjs.min.js`: PeerJS 1.5.4 (licencia MIT)
 
 Licencia MIT.
