@@ -37,6 +37,13 @@ Para jugar, alguien pulsa **Crear sala** y comparte el enlace o el código de 4 
 - Si el anfitrión recarga la página, recupera la sala y los demás se reconectan solos. Si cierra la pestaña, la partida termina.
 - Si un invitado pierde la conexión o recarga, vuelve a entrar en su sitio.
 
+## En el móvil
+- La partida cabe en una sola pantalla, en vertical y en horizontal. Cuando no caben todas tus cartas, se solapan y la más baja queda siempre encima y entera.
+- El botón **⛶** (arriba a la derecha) pone el juego en pantalla completa.
+- **iPhone:** Safari no permite la pantalla completa en webs. Usa *Compartir → Añadir a pantalla de inicio* y abre el juego desde el icono: se abre como una app, sin barras. El botón ⛶ explica estos pasos.
+- **Android:** también puedes instalarlo desde el menú de Chrome con *Añadir a pantalla de inicio*.
+- Durante la partida la pantalla no se apaga sola, y el móvil vibra al fallar una carta (solo en Android).
+
 ## Ejecutar en local
 ```bash
 python3 -m http.server 8080
@@ -52,6 +59,7 @@ npm test
 - `index.html`, `style.css`, `client.js`: la interfaz
 - `game.js`: la lógica del juego (pura y testeable, funciona en el navegador y en Node)
 - `net.js`: la red P2P. El anfitrión gestiona la sala y los invitados se conectan a él
+- `manifest.webmanifest`, `icons/`: para instalarlo como app en el móvil
 - `vendor/peerjs.min.js`: PeerJS 1.5.4 (licencia MIT)
 
 Licencia MIT.

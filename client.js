@@ -12,7 +12,69 @@ const store = {
 
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+  document.body.classList.toggle('in-game', id === 'screen-game');
+  keepAwake(id === 'screen-game');
 }
+
+// ---------- Móvil: pantalla completa, pantalla encendida y vibración ----------
+const root = document.documentElement;
+const fsSupported = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+const isStandalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function updateFsButton() {
+  const btn = $('#btn-fs');
+  // Ya abierta como app (icono en la pantalla de inicio): no hace falta el botón
+  const visible = !isStandalone && (fsSupported || isIOS);
+  btn.classList.toggle('hidden', !visible);
+  document.body.classList.toggle('has-fs', visible);
+  const on = !!fsElement();
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
+  btn.title = btn.getAttribute('aria-label');
+}
+
+async function toggleFullscreen() {
+  if (!fsSupported) return $('#fs-help').classList.remove('hidden');
+  try {
+    if (fsElement()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
+    else root.webkitRequestFullscreen();
+  } catch { toast('Tu navegador no permite la pantalla completa'); }
+}
+
+$('#btn-fs').onclick = toggleFullscreen;
+$('#btn-fs-close').onclick = () => $('#fs-help').classList.add('hidden');
+document.addEventListener('fullscreenchange', updateFsButton);
+document.addEventListener('webkitfullscreenchange', updateFsButton);
+updateFsButton();
+
+// Mantiene la pantalla encendida durante la partida (si el móvil se bloquea, se corta la conexión)
+let wakeLock = null;
+let wantAwake = false;
+async function keepAwake(on) {
+  wantAwake = on;
+  if (!('wakeLock' in navigator)) return;
+  try {
+    if (on && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!on && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && wantAwake) keepAwake(true);
+});
+
+const vibrate = (pattern) => {
+  // Los navegadores solo permiten vibrar después de que el usuario haya tocado la página
+  if (!navigator.vibrate || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+  try { navigator.vibrate(pattern); } catch {}
+};
 
 function toast(msg) {
   const t = $('#toast');
@@ -203,7 +265,10 @@ function renderGame() {
   const myCards = g.myHand;
   const canPlay = g.phase === 'playing' && !g.vote;
   $('#hand').classList.toggle('locked', !canPlay);
-  $('#hand').innerHTML = myCards.map((v, i) => cardHTML(v, canPlay && i === 0 ? 'playable' : '')).join('');
+  const hand = $('#hand');
+  hand.style.setProperty('--n', myCards.length);
+  // La carta más baja queda encima y entera; las demás se solapan detrás en pantallas estrechas
+  hand.innerHTML = myCards.map((v, i) => cardHTML(v, canPlay && i === 0 ? 'playable' : '').replace('<div class="card', `<div style="z-index:${myCards.length - i}" class="card`)).join('');
   $('#hand-hint').textContent = !myCards.length ? 'No te quedan cartas. ¡Confía en tu equipo!' :
     canPlay ? 'Toca tu carta más baja cuando sientas que es el momento' : 'Mira tus cartas en silencio…';
 
@@ -238,6 +303,7 @@ function renderGame() {
     if (ev?.type === 'error') {
       const lostCards = ev.lower.map((l) => l.value).join(', ');
       setBanner(`¡Ups! ${ev.value} era alto. −1 ♥ (${lostCards})`, isNew);
+      if (isNew) vibrate([120, 60, 120]);
     } else setBanner(`Nivel ${g.level}: poned la mano en la mesa`, false);
   } else if (g.phase === 'playing') {
     if (g.vote) setBanner('Votación de estrella…');
@@ -248,6 +314,7 @@ function renderGame() {
   } else if (g.phase === 'levelDone') {
     const r = ev?.reward === 'life' ? ' ¡+1 ♥!' : ev?.reward === 'star' ? ' ¡+1 ★!' : '';
     setBanner(`¡Nivel ${g.level} superado!${r}`, isNew);
+    if (isNew) vibrate(60);
   }
 
   // Fin

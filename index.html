@@ -2,7 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#161616" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mente Sincro" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>Mente Sincro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -78,7 +86,7 @@
     <!-- PARTIDA -->
     <section id="screen-game" class="screen">
       <header class="hud">
-        <div class="hud-item level">Nivel <b id="hud-level">1</b>/<span id="hud-levels">12</span></div>
+        <div class="hud-item level"><span class="long">Nivel</span> <b id="hud-level">1</b>/<span id="hud-levels">12</span></div>
         <div class="hud-item" id="hud-lives" title="Vidas"></div>
         <div class="hud-item" id="hud-stars" title="Estrellas"></div>
       </header>
@@ -94,7 +102,7 @@
 
       <div class="controls">
         <button id="btn-ready" class="btn big hand-btn">✋ Mano en la mesa</button>
-        <button id="btn-star" class="btn alt">★ Proponer estrella</button>
+        <button id="btn-star" class="btn alt" aria-label="Proponer estrella">★<span class="lbl"> <span class="long">Proponer </span>estrella</span></button>
       </div>
       <div id="vote" class="vote hidden">
         <p><b id="vote-who"></b> propone usar una estrella ★</p>
@@ -119,7 +127,24 @@
     </section>
 
     <div id="toast" class="toast"></div>
-    <div id="status" class="status hidden"></div>
+    <div id="status" class="net-status hidden"></div>
+
+    <button id="btn-fs" class="fs-btn hidden" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+      <svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <div id="fs-help" class="overlay hidden">
+      <div class="panel end-panel">
+        <h2>Pantalla completa</h2>
+        <p>En iPhone, Safari no deja poner una web en pantalla completa. Para jugar sin barras:</p>
+        <ol class="fs-steps">
+          <li>Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha).</li>
+          <li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>
+          <li>Abre <b>Mente Sincro</b> desde el icono nuevo.</li>
+        </ol>
+        <button id="btn-fs-close" class="btn big" type="button">Entendido</button>
+      </div>
+    </div>
   </div>
   <script src="vendor/peerjs.min.js"></script>
   <script src="game.js"></script>
