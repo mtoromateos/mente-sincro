@@ -221,7 +221,7 @@ function icons(n, max, sym, cls) {
 
 function setBanner(text, flash = false) {
   const b = $('#banner');
-  b.textContent = text;
+  b.innerHTML = esc(text).replace(/\d+/g, '<span class="num">$&</span>');
   b.classList.remove('flash');
   if (flash) { void b.offsetWidth; b.classList.add('flash'); }
 }
