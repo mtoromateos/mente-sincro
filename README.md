@@ -1,6 +1,6 @@
 # 🧠 Mente Sincro
 
-Juego de cartas **cooperativo, online y multijugador** (2–8 jugadores), jugable directamente desde GitHub Pages, en el que el equipo debe jugar todas sus cartas en orden ascendente **sin comunicarse**. Estética cartoon en naranja y negro.
+Juego de cartas **cooperativo, online y multijugador** (2–12 jugadores), jugable directamente desde GitHub Pages, en el que el equipo debe jugar todas sus cartas en orden ascendente **sin comunicarse**. Estética cartoon en naranja y negro.
 
 ## Cómo se juega
 - Mazo de cartas del 1 al 100. En el nivel N cada jugador recibe N cartas.
@@ -20,6 +20,10 @@ Juego de cartas **cooperativo, online y multijugador** (2–8 jugadores), jugabl
 | 6 | 6 | 5 | 2 |
 | 7 | 6 | 5 | 2 |
 | 8 | 5 | 5 | 2 |
+| 9 | 5 | 5 | 2 |
+| 10 | 4 | 5 | 2 |
+| 11 | 4 | 5 | 2 |
+| 12 | 4 | 5 | 2 |
 
 ### Reglas personalizables (las elige el anfitrión en la sala)
 Número de niveles, tamaño del mazo (50–200), vidas y estrellas iniciales y máximas, activar/desactivar estrellas, recompensas, ver cuántas cartas tiene cada uno y descartar las cartas menores tras un fallo. El número de niveles se limita automáticamente para que el mazo alcance.

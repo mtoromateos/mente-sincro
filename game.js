@@ -11,11 +11,15 @@ const DEFAULTS_BY_PLAYERS = {
   6: { levels: 6, lives: 5, stars: 2 },
   7: { levels: 6, lives: 5, stars: 2 },
   8: { levels: 5, lives: 5, stars: 2 },
+  9: { levels: 5, lives: 5, stars: 2 },
+  10: { levels: 4, lives: 5, stars: 2 },
+  11: { levels: 4, lives: 5, stars: 2 },
+  12: { levels: 4, lives: 5, stars: 2 },
 };
 
 const DEFAULT_REWARDS = { 2: 'star', 3: 'life', 5: 'star', 6: 'life', 8: 'star', 9: 'life' };
 
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 12;
 
 function defaultSettings(numPlayers) {
   const n = Math.min(Math.max(numPlayers, 1), MAX_PLAYERS);

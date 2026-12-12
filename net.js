@@ -9,7 +9,7 @@
   'use strict';
 
   const PREFIX = 'mente-sincro-v1-';
-  const AVATARS = ['🦊', '🐯', '🐙', '🦉', '🐸', '🐼', '🦁', '🐵'];
+  const AVATARS = ['🦊', '🐯', '🐙', '🦉', '🐸', '🐼', '🦁', '🐵', '🐨', '🐧', '🐷', '🐰'];
   const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const SAVE_KEY = 'ms-host-room';
   const PING_MS = 3000;
@@ -83,8 +83,8 @@
       player.connected = true;
       if (name) player.name = cleanName(name);
     } else {
-      if (room.game) return c.send('errorMsg', 'La partida ya ha empezado.');
-      if (room.players.length >= G.MAX_PLAYERS) return c.send('errorMsg', 'La sala está llena (máx. 8).');
+      if (room.game) return c.send('errorMsg', 'La partida ya ha empezado: espera a que vuelvan a la sala para entrar.');
+      if (room.players.length >= G.MAX_PLAYERS) return c.send('errorMsg', `La sala está llena (máx. ${G.MAX_PLAYERS} jugadores).`);
       const used = new Set(room.players.map((p) => p.avatar));
       player = { id: uuid(), name: cleanName(name), connected: true, avatar: AVATARS.find((a) => !used.has(a)) || '🙂' };
       room.players.push(player);

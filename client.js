@@ -81,7 +81,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+  toast.t = setTimeout(() => t.classList.remove('show'), Math.max(4000, msg.length * 80));
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -166,7 +166,7 @@ function renderLobby() {
   const { room, me } = state;
   const isHost = room.hostId === me;
   $('#lobby-code').textContent = room.code;
-  $('#player-count').textContent = `(${room.players.length}/8)`;
+  $('#player-count').textContent = `(${room.players.length}/12)`;
   $('#lobby-players').innerHTML = room.players.map((p) => `
     <li class="${p.connected ? '' : 'offline'}">
       <span class="avatar">${p.avatar}</span> ${esc(p.name)} ${p.id === me ? '(tú)' : ''}
