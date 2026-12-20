@@ -123,7 +123,16 @@ function setReady(g, id, value = true) {
   if (g.phase !== 'sync' && g.phase !== 'levelDone') return { error: 'No es momento de sincronizar.' };
   if (!g.players.includes(id)) return { error: 'No estás en la partida.' };
   g.ready[id] = value;
-  if (g.players.every((p) => g.ready[p])) {
+  return advanceIfAllReady(g);
+}
+
+// En la sincronización, quien ya no tiene cartas no tiene que poner la mano
+function allReady(g) {
+  return g.players.every((p) => g.ready[p] || (g.phase === 'sync' && g.hands[p].length === 0));
+}
+
+function advanceIfAllReady(g) {
+  if (allReady(g)) {
     if (g.phase === 'levelDone') {
       g.level += 1;
       deal(g);
@@ -237,6 +246,7 @@ function checkVote(g) {
   }
   g.lastEvent = { type: 'star', revealed };
   if (totalCards(g) === 0) completeLevel(g);
+  else if (g.phase === 'sync') advanceIfAllReady(g);
   return { ok: true };
 }
 
@@ -252,7 +262,7 @@ function removePlayer(g, id) {
   if (['playing', 'sync'].includes(g.phase) && totalCards(g) === 0) completeLevel(g);
   else if (g.vote) checkVote(g);
   else if (g.phase === 'sync' || g.phase === 'levelDone') {
-    if (g.players.every((p) => g.ready[p])) setReady(g, g.players[0], true);
+    advanceIfAllReady(g);
   }
 }
 

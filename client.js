@@ -304,7 +304,9 @@ function renderGame() {
       const lostCards = ev.lower.map((l) => l.value).join(', ');
       setBanner(`¡Ups! ${ev.value} era alto. −1 ♥ (${lostCards})`, isNew);
       if (isNew) vibrate([120, 60, 120]);
-    } else setBanner(`Nivel ${g.level}: poned la mano en la mesa`, false);
+    } else if (g.vote) setBanner('Votación de estrella…');
+    else if (ev?.type === 'star') setBanner(`★ Reveladas: ${ev.revealed.map((r) => r.value).join(', ')} · mano en la mesa`, isNew);
+    else setBanner(`Nivel ${g.level}: poned la mano en la mesa`, false);
   } else if (g.phase === 'playing') {
     if (g.vote) setBanner('Votación de estrella…');
     else if (ev?.type === 'star') setBanner(`★ Reveladas: ${ev.revealed.map((r) => r.value).join(', ')}`, isNew);
