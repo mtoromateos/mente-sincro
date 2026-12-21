@@ -74,7 +74,7 @@ h2 { font-size: 1.8rem; color: var(--orange); }
 .rules li { margin: 6px 0; }
 
 label { display: block; font-weight: 600; margin-bottom: 12px; }
-input[type=text], input:not([type]), input[type=number] {
+input[type=text], input:not([type]), input[type=number], select {
   width: 100%; font: inherit; font-size: 1.1rem; padding: 10px 14px; margin-top: 6px;
   border: 3px solid var(--line); border-radius: 14px; background: #1b1b1b; color: var(--text);
   box-shadow: inset 2px 2px 0 rgba(0,0,0,.4);

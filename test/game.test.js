@@ -79,3 +79,32 @@ run('estrella durante la sincronización con todos listos arranca la ronda', () 
   G.voteStar(g, 'a', true);
   assert.deepEqual(g.hands, { a: [9], b: [20] });
 });
+
+run('al perder con "repetir nivel" se reparte el mismo nivel desde 0', () => {
+  const g = G.createGame(['a', 'b'], { ...G.defaultSettings(2), onLoss: 'level' });
+  g.level = 3; g.lives = 1; g.stars = 2; g.hands = { a: [10, 11, 12], b: [50, 60, 70] };
+  g.levelStart = { lives: 2, stars: 1 };
+  G.setReady(g, 'a'); G.setReady(g, 'b');
+  G.playCard(g, 'b');
+  assert.equal(g.phase, 'sync');
+  assert.equal(g.level, 3);
+  assert.equal(g.lives, 2); assert.equal(g.stars, 1);
+  assert.equal(g.hands.a.length, 3); assert.equal(g.pile.length, 0);
+  assert.equal(g.retries, 1);
+});
+
+run('al perder con "volver al nivel 1" se reinicia la partida', () => {
+  const s3 = { ...G.defaultSettings(3), onLoss: 'restart' };
+  const g = G.createGame(['a', 'b', 'c'], s3);
+  g.level = 5; g.lives = 1; g.stars = 0; g.hands = { a: [10], b: [50], c: [60] };
+  G.setReady(g, 'a'); G.setReady(g, 'b'); G.setReady(g, 'c');
+  G.playCard(g, 'b');
+  assert.equal(g.level, 1); assert.equal(g.lives, s3.lives); assert.equal(g.stars, s3.stars);
+  assert.equal(g.hands.a.length, 1); assert.equal(g.phase, 'sync');
+});
+
+run('la opción al perder se guarda también con reglas estándar', () => {
+  const c = G.sanitizeSettings({ auto: true, onLoss: 'level' }, G.defaultSettings(2), 2);
+  assert.equal(c.onLoss, 'level');
+  assert.equal(G.sanitizeSettings({ onLoss: 'xx' }, c, 2).onLoss, 'level');
+});

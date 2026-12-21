@@ -157,7 +157,7 @@ form.addEventListener('change', () => {
   const fd = {};
   for (const el of form.elements) {
     if (!el.name) continue;
-    fd[el.name] = el.type === 'checkbox' ? el.checked : Number(el.value);
+    fd[el.name] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : Number(el.value);
   }
   socket.emit('settings', fd);
 });
@@ -304,6 +304,9 @@ function renderGame() {
       const lostCards = ev.lower.map((l) => l.value).join(', ');
       setBanner(`¡Ups! ${ev.value} era alto. −1 ♥ (${lostCards})`, isNew);
       if (isNew) vibrate([120, 60, 120]);
+    } else if (ev?.type === 'restart') {
+      setBanner(`💥 Sin vidas: ${ev.mode === 'restart' ? '¡vuelta al nivel 1!' : `repetís el nivel ${ev.level}`} · mano en la mesa`, isNew);
+      if (isNew) vibrate([200, 80, 200]);
     } else if (g.vote) setBanner('Votación de estrella…');
     else if (ev?.type === 'star') setBanner(`★ Reveladas: ${ev.revealed.map((r) => r.value).join(', ')} · mano en la mesa`, isNew);
     else setBanner(`Nivel ${g.level}: poned la mano en la mesa`, false);
@@ -326,7 +329,7 @@ function renderGame() {
     const won = g.phase === 'won';
     $('#end-title').textContent = won ? '¡Mentes conectadas! 🎉' : 'Sin vidas… 💥';
     $('#end-text').textContent = won
-      ? `Habéis superado los ${g.levels} niveles con ${g.lives} ♥ de sobra.`
+      ? `Habéis superado los ${g.levels} niveles con ${g.lives} ♥ de sobra${g.retries ? ` (tras ${g.retries} ${g.retries === 1 ? 'reinicio' : 'reinicios'})` : ''}.`
       : `Llegasteis al nivel ${g.level} de ${g.levels}. ¡La próxima vez estaréis más sincronizados!`;
     const isHost = room.hostId === me;
     $('#btn-lobby').classList.toggle('hidden', !isHost);

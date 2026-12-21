@@ -26,7 +26,7 @@ Juego de cartas **cooperativo, online y multijugador** (2–12 jugadores), jugab
 | 12 | 4 | 5 | 2 |
 
 ### Reglas personalizables (las elige el anfitrión en la sala)
-Número de niveles, tamaño del mazo (50–200), vidas y estrellas iniciales y máximas, activar/desactivar estrellas, recompensas, ver cuántas cartas tiene cada uno y descartar las cartas menores tras un fallo. El número de niveles se limita automáticamente para que el mazo alcance.
+Número de niveles, tamaño del mazo (50–200), vidas y estrellas iniciales y máximas, activar/desactivar estrellas, recompensas, ver cuántas cartas tiene cada uno, descartar las cartas menores tras un fallo y qué pasa al perder todas las vidas (fin de la partida, repetir el nivel desde 0 o volver al nivel 1). El número de niveles se limita automáticamente para que el mazo alcance.
 
 ## Jugar online (GitHub Pages)
 El juego es una **web estática**: no necesita servidor propio. Se publica con GitHub Pages:

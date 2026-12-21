@@ -77,6 +77,13 @@
             <label class="switch"><input type="checkbox" name="rewards" /> <span>Recompensas por nivel (2,5,8 ★ · 3,6,9 ♥)</span></label>
             <label class="switch"><input type="checkbox" name="showCounts" /> <span>Ver cuántas cartas tiene cada uno</span></label>
             <label class="switch"><input type="checkbox" name="discardOnError" /> <span>Descartar cartas menores tras un fallo</span></label>
+            <label>Al perder todas las vidas
+              <select name="onLoss">
+                <option value="end">Fin de la partida</option>
+                <option value="level">Repetir el nivel desde 0</option>
+                <option value="restart">Volver a empezar desde el nivel 1</option>
+              </select>
+            </label>
             <p id="settings-note" class="hint"></p>
           </form>
         </div>

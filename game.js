@@ -20,6 +20,7 @@ const DEFAULTS_BY_PLAYERS = {
 const DEFAULT_REWARDS = { 2: 'star', 3: 'life', 5: 'star', 6: 'life', 8: 'star', 9: 'life' };
 
 const MAX_PLAYERS = 12;
+const ON_LOSS = ['end', 'level', 'restart'];
 
 function defaultSettings(numPlayers) {
   const n = Math.min(Math.max(numPlayers, 1), MAX_PLAYERS);
@@ -36,6 +37,7 @@ function defaultSettings(numPlayers) {
     starsEnabled: true,
     showCounts: true, // mostrar cuántas cartas le quedan a cada uno
     discardOnError: true, // descartar las cartas menores tras un error
+    onLoss: 'end', // al perder la última vida: 'end' fin | 'level' repetir nivel | 'restart' volver al nivel 1
   };
 }
 
@@ -64,6 +66,7 @@ function pickBools(input, current) {
   for (const k of ['rewards', 'starsEnabled', 'showCounts', 'discardOnError']) {
     out[k] = typeof input[k] === 'boolean' ? input[k] : current[k];
   }
+  out.onLoss = ON_LOSS.includes(input.onLoss) ? input.onLoss : current.onLoss || 'end';
   return out;
 }
 
@@ -94,6 +97,7 @@ function createGame(playerIds, settings, rng = Math.random) {
     ready: {},
     vote: null, // { proposer, yes: {id:true} }
     lastEvent: null,
+    retries: 0, // veces que se ha reiniciado tras perder todas las vidas
     rng,
   };
   g.settings.levels = Math.min(g.settings.levels, maxPlayableLevel(g.settings, g.players.length));
@@ -102,6 +106,7 @@ function createGame(playerIds, settings, rng = Math.random) {
 }
 
 function deal(g) {
+  g.levelStart = { lives: g.lives, stars: g.stars };
   const deck = shuffle(Array.from({ length: g.settings.deckSize }, (_, i) => i + 1), g.rng);
   g.hands = {};
   for (const id of g.players) {
@@ -177,11 +182,28 @@ function playCard(g, id) {
   g.lastEvent = { type: 'error', playerId: id, value, lower };
   if (g.lives <= 0) {
     g.lives = 0;
+    if (g.settings.onLoss === 'level' || g.settings.onLoss === 'restart') return restartAfterLoss(g, value, lower);
     g.phase = 'lost';
     return { ok: true };
   }
   if (totalCards(g) === 0) return afterChange(g);
   startSync(g);
+  return { ok: true };
+}
+
+// Sin vidas con la opción de reinicio: se reparte de nuevo desde 0
+function restartAfterLoss(g, value, lower) {
+  g.retries += 1;
+  if (g.settings.onLoss === 'restart') {
+    g.level = 1;
+    g.lives = g.settings.lives;
+    g.stars = g.settings.starsEnabled ? g.settings.stars : 0;
+  } else {
+    g.lives = Math.max(1, g.levelStart.lives);
+    g.stars = g.levelStart.stars;
+  }
+  deal(g);
+  g.lastEvent = { type: 'restart', mode: g.settings.onLoss, level: g.level, value, lower };
   return { ok: true };
 }
 
@@ -286,6 +308,7 @@ function viewFor(g, id) {
     ),
     finalHands: g.phase === 'lost' ? g.hands : null,
     lastEvent: g.lastEvent,
+    retries: g.retries,
     settings: g.settings,
   };
 }
